@@ -13,7 +13,7 @@ interface Props {
 const HEIGHT = 240
 const TOP = 28
 const BASE = HEIGHT - 28
-const PAD = 8
+const PAD = 9
 
 export function GrowthChart({ balances, target, goalMonth, startYear }: Props) {
   const box = useRef<HTMLDivElement>(null)
@@ -33,7 +33,6 @@ export function GrowthChart({ balances, target, goalMonth, startYear }: Props) {
   const y = (value: number) => BASE - (value / max) * (BASE - TOP)
 
   const line = balances.map((b, m) => `${m ? 'L' : 'M'}${x(m).toFixed(1)},${y(b).toFixed(1)}`).join('')
-  const area = `${line}L${x(last)},${BASE}L${x(0)},${BASE}Z`
 
   const goalY = y(target)
   const startsAbove = balances[0] >= target
@@ -71,8 +70,7 @@ export function GrowthChart({ balances, target, goalMonth, startYear }: Props) {
           onPointerMove={pick}
           onPointerLeave={(e) => e.pointerType === 'mouse' && setPicked(null)}
         >
-          <path d={area} className="fill-sage/10" />
-          <line x1={PAD} x2={width - PAD} y1={BASE} y2={BASE} className="stroke-line" />
+          <line x1={PAD} x2={width - PAD} y1={BASE} y2={BASE} className="stroke-ink/20" />
           {target > 0 && (
             <>
               <line
@@ -82,7 +80,7 @@ export function GrowthChart({ balances, target, goalMonth, startYear }: Props) {
                 y2={goalY}
                 strokeWidth={1.5}
                 strokeDasharray="4 5"
-                className="stroke-clay"
+                className="stroke-ink"
               />
               <text x={PAD} y={goalLabelY} fontSize={13} className="fill-ink">
                 목표 {formatMoney(target)}
@@ -97,7 +95,7 @@ export function GrowthChart({ balances, target, goalMonth, startYear }: Props) {
             </>
           )}
           {goalMonth !== null && (
-            <circle cx={x(goalMonth)} cy={y(balances[goalMonth])} r={6} strokeWidth={2} className="fill-clay stroke-paper" />
+            <circle cx={x(goalMonth)} cy={y(balances[goalMonth])} r={6} strokeWidth={3} className="fill-paper stroke-sage" />
           )}
           <text x={PAD} y={HEIGHT - 8} fontSize={13} className="fill-soft">
             {startYear}년
@@ -118,7 +116,7 @@ export function GrowthChart({ balances, target, goalMonth, startYear }: Props) {
           </thead>
           <tbody>
             {Array.from({ length: years + 1 }, (_, i) => (
-              <tr key={i} className="border-b border-line">
+              <tr key={i} className="border-b border-ink/10">
                 <td className="py-2">{startYear + i}년</td>
                 <td className="py-2 text-right text-ink">{formatMoney(balances[i * 12])}</td>
               </tr>

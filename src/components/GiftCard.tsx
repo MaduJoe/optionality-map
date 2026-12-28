@@ -1,39 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { CARD_MESSAGES } from '../content'
+import type { Outcome } from '../lib/calc'
 import { download, needsLongPress, renderCard } from '../lib/saveCard'
+import { TrailMap } from './TrailMap'
 
 interface Props {
-  caption: string
+  outcome: Outcome
+  city: string
+  modeLabel: string
   headline: string
-  detail: string
-  /** 카드 아래 언덕이 되는, 사용자의 실제 자산 곡선 */
-  balances: number[]
 }
 
-/** 자산 곡선을 100×40 언덕 모양으로 바꾼다 */
-function hillPath(balances: number[]): { path: string; end: number } {
-  const last = balances.length - 1
-  const lo = balances[0]
-  const span = balances[last] - lo || 1
-  const y = (m: number) => {
-    const i = Math.min(last - 1, Math.floor(m))
-    const value = balances[i] + (balances[i + 1] - balances[i]) * (m - i)
-    return 34 - ((value - lo) / span) * 22
-  }
-  const points = Array.from({ length: 41 }, (_, i) => {
-    const m = (i / 40) * last
-    return `L${(i / 40) * 100},${y(m).toFixed(2)}`
-  })
-  return { path: `M0,40${points.join('')}L100,40Z`, end: y(last * 0.8) }
-}
-
-export function GiftCard({ caption, headline, detail, balances }: Props) {
+export function GiftCard({ outcome, city, modeLabel, headline }: Props) {
   const card = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState(0)
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [image, setImage] = useState<string | null>(null)
-  const hill = hillPath(balances)
 
   useEffect(() => {
     if (image) dialog.current?.showModal()
@@ -60,19 +43,18 @@ export function GiftCard({ caption, headline, detail, balances }: Props) {
     <section aria-label="선물 카드">
       <div
         ref={card}
-        className="relative mx-auto flex aspect-[4/5] w-full max-w-sm flex-col overflow-hidden bg-sage p-6 text-paper"
+        className="mx-auto flex aspect-[4/5] w-full max-w-sm flex-col overflow-hidden bg-sage p-6 text-paper"
       >
         <p className="text-[clamp(16px,4.8vw,21px)] leading-[1.6] font-semibold text-balance whitespace-pre-line">{CARD_MESSAGES[index]}</p>
-        <div className="mt-6 text-[15px] leading-relaxed">
-          <p className="text-balance">{caption}</p>
-          <p className="font-semibold">{headline}</p>
-          {detail && <p>{detail}</p>}
+        <TrailMap outcome={outcome} city={city} className="my-3 min-h-0 w-full flex-1" />
+        <div className="flex items-end justify-between gap-4 text-[14px] leading-normal">
+          <p>
+            {city}, {modeLabel}
+            <br />
+            <strong>{headline}</strong>
+          </p>
+          <p className="shrink-0">나의 선택권 지도</p>
         </div>
-        <svg viewBox="0 0 100 40" aria-hidden="true" className="absolute inset-x-0 bottom-0 w-full">
-          <circle cx={80} cy={hill.end - 7} r={4} fill="#C86D51" />
-          <path d={hill.path} fill="#DFE7E0" />
-        </svg>
-        <p className="absolute right-6 bottom-4 text-[13px] text-sage">나의 선택권 지도</p>
       </div>
 
       <div className="mx-auto mt-5 max-w-sm space-y-1">
@@ -80,7 +62,7 @@ export function GiftCard({ caption, headline, detail, balances }: Props) {
           type="button"
           onClick={save}
           disabled={status === 'saving'}
-          className="min-h-13 w-full rounded-full bg-ink text-lg font-semibold text-paper disabled:opacity-60"
+          className="min-h-13 w-full rounded-md bg-ink text-lg font-semibold text-paper disabled:opacity-60"
         >
           {status === 'saving' ? '카드를 만들고 있어요' : '카드로 간직하기'}
         </button>

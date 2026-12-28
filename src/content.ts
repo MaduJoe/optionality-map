@@ -31,11 +31,11 @@ export type ModeId = 'year' | 'full'
 
 /** particle: 이름 뒤에 붙는 조사(을/를) */
 export const MODES: Record<ModeId, { label: string; particle: string; hint: string }> = {
-  year: { label: '1년 떠나보기', particle: '를', hint: '1년 치 생활비를 모으는 날까지' },
+  year: { label: '1년 떠나보기', particle: '를', hint: '열두 달 치 생활비' },
   full: {
     label: '완전한 선택권',
     particle: '을',
-    hint: '자산의 4%로 한 해를 살 수 있는 날까지',
+    hint: '해마다 4%만 꺼내 써도 되는 돈',
   },
 }
 

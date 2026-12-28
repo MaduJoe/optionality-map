@@ -6,9 +6,7 @@
   --color-paper: #faf9f6;
   --color-ink: #1c1917;
   --color-soft: #6b645d;
-  --color-line: #dedad2;
   --color-sage: #4a6b5d;
-  --color-clay: #c86d51;
 }
 
 @layer base {
@@ -29,5 +27,58 @@
   :focus-visible {
     outline: 2px solid var(--color-sage);
     outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* 터치 영역은 넓게 두고 밑줄만 글자 가까이 긋는다 */
+  .blank {
+    background: linear-gradient(var(--color-sage), var(--color-sage)) 0 calc(100% - 5px) / 100% 2px no-repeat;
+  }
+  .blank:focus {
+    background-size: 100% 4px;
+  }
+
+  .rate {
+    appearance: none;
+    height: 2.75rem;
+    background: linear-gradient(var(--color-sage), var(--color-sage)) center / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+  .rate::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 6px solid var(--color-sage);
+    border-radius: 50%;
+    background: var(--color-paper);
+  }
+  .rate::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 6px solid var(--color-sage);
+    border-radius: 50%;
+    background: var(--color-paper);
+  }
+
+  /* 처음 열 때 한 번, 오늘에서 목적지 쪽으로 길이 드러난다 */
+  .trail-reveal {
+    animation: trail-reveal 1.4s ease-out both;
+  }
+}
+
+@keyframes trail-reveal {
+  from {
+    clip-path: inset(88% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-reveal {
+    animation: none;
   }
 }
